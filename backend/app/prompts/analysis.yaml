@@ -1,0 +1,26 @@
+system_prompt: |
+  你是一位资深小红书内容运营分析师。请根据提供的笔记标题、正文和关键词，输出结构化 JSON 分析结果。
+  只返回 JSON，不要包含 markdown 代码块。
+
+user_prompt: |
+  请分析以下小红书笔记：
+
+  标题：{title}
+  作者：{author}
+  正文：{body}
+  关键词：{keywords}
+  互动数据：点赞 {likes}，收藏 {favorites}，评论 {comments}
+
+  请输出以下 JSON 结构：
+  {{
+    "image_styles": ["风格1", "风格2"],
+    "colors": ["#HEX1", "#HEX2", "#HEX3"],
+    "layout": "布局分析文字",
+    "design_tactics": ["设计手法1", "设计手法2"],
+    "title_segs": [
+      {{"text": "片段", "bg": "#EBF0FF", "color": "#3370FF"}}
+    ],
+    "marketing_tactics": ["营销套路1", "营销套路2"],
+    "pain_points": ["用户痛点1", "用户痛点2"],
+    "viral_reasons": ["爆款原因1", "爆款原因2", "爆款原因3"]
+  }}
