@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 同行内容追踪助手
 
 本地桌面 Web 应用，用于追踪和分析小红书同行内容。
@@ -74,7 +73,7 @@ opencli xiaohongshu whoami -f yaml
 agent-reach doctor --json   # 可选
 curl http://127.0.0.1:8000/api/settings/health
 ```
-=======
+
 # YH-AI-Operations-and-Maintenance-Team
 小红书爬虫数据分析
->>>>>>> f1bc623d27b99b321d546f87891d0fb8548c7e13
+
