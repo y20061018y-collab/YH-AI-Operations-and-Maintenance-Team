@@ -102,7 +102,7 @@ export function useHeatmapChart(el, heatmap) {
   const chart = echarts.init(el)
   chart.setOption({
     tooltip: { position: 'top' },
-    grid: { left: 60, right: 20, top: 10, bottom: 30 },
+    grid: { left: 60, right: 68, top: 10, bottom: 60 },
     xAxis: { type: 'category', data: hrs, axisLabel: { fontSize: 10, color: '#646A73' }, splitArea: { show: true } },
     yAxis: { type: 'category', data: dys, axisLabel: { fontSize: 11, color: '#646A73' }, splitArea: { show: true } },
     visualMap: {

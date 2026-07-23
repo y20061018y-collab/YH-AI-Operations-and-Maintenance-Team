@@ -110,7 +110,7 @@ async def run_crawl_task(db: Session, task_id: int, limit: int) -> None:
         if task.task_type == "keyword":
             items = await crawler_service.search(task.query)
         else:
-            items = await crawler_service.fetch_user_notes(task.query)
+            items = await crawler_service.fetch_user_notes(task.query, limit=limit)
 
         items = items[:limit]
         task.total = len(items)

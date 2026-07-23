@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { analyzeBatch, createCrawlTask, deleteContentsBatch, getContents, getKeywords, refreshContentsBatch } from '../api'
+import { analyzeBatch, createCrawlTask, deleteContentsBatch, getContents, getCrawlTask, getKeywords, refreshContentsBatch } from '../api'
 import { useFiltersStore } from '../stores/filters'
 
 const router = useRouter()
@@ -59,18 +59,31 @@ function openDetail(item) {
   router.push(`/content/${item.id}`)
 }
 
+async function pollCrawlTask(taskId) {
+  while (true) {
+    const { data } = await getCrawlTask(taskId)
+    if (data.status === 'completed') return data
+    if (data.status === 'failed') throw new Error(data.error_msg || '采集失败')
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+  }
+}
+
 async function startImport() {
-  if (!importQuery.value.trim()) return
+  if (!importQuery.value.trim() || importing.value) return
   importing.value = true
   try {
-    await createCrawlTask({
+    const { data } = await createCrawlTask({
       task_type: importType.value,
       query: importQuery.value.trim(),
       limit: importLimit.value,
     })
     showImport.value = false
     importQuery.value = ''
-    alert('采集任务已创建，请稍后刷新查看结果')
+    await pollCrawlTask(data.id)
+    await Promise.all([load(), loadKeywords()])
+    alert('采集成功！')
+  } catch (error) {
+    alert(error.response?.data?.detail || error.message || '采集失败，请稍后重试')
   } finally {
     importing.value = false
   }
@@ -158,7 +171,7 @@ watch(filterParams, () => {
         <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary)">
           <input type="checkbox" v-model="filters.viralOnly" @change="load" />仅爆款
         </label>
-        <button class="btn-primary" @click="showImport = true">📥 导入数据</button>
+        <button class="btn-primary" :disabled="importing" @click="showImport = true">{{ importing ? '采集中...' : '📥 导入数据' }}</button>
         <button class="btn-secondary" :disabled="!selectedIds.length" @click="batchAnalyze">批量分析 ({{ selectedIds.length }})</button>
         <button class="btn-secondary" :disabled="!selectedIds.length || refreshing" @click="batchRefresh">{{ refreshing ? '刷新中...' : `刷新关键词 (${selectedIds.length})` }}</button>
         <button class="btn-danger" :disabled="!selectedIds.length" @click="openDeleteConfirm">批量删除 ({{ selectedIds.length }})</button>
@@ -244,13 +257,13 @@ watch(filterParams, () => {
       <div class="panel-body" style="display: grid; gap: 12px">
         <select v-model="importType" class="input">
           <option value="keyword">按关键词搜索</option>
-          <option value="user">按用户 ID 采集</option>
+          <option value="user">按用户小红书号采集</option>
         </select>
-        <input v-model="importQuery" class="input" :placeholder="importType === 'keyword' ? '输入搜索关键词' : '输入用户 ID'" />
+        <input v-model="importQuery" class="input" :placeholder="importType === 'keyword' ? '输入搜索关键词' : '输入用户小红书号或主页链接'" />
         <input v-model.number="importLimit" class="input" type="number" min="1" max="100" placeholder="采集条数上限" />
         <div style="display: flex; gap: 8px; justify-content: flex-end">
           <button class="btn-secondary" @click="showImport = false">取消</button>
-          <button class="btn-primary" :disabled="importing" @click="startImport">{{ importing ? '提交中...' : '开始采集' }}</button>
+          <button class="btn-primary" :disabled="importing" @click="startImport">{{ importing ? '采集中...' : '开始采集' }}</button>
         </div>
       </div>
     </div>
